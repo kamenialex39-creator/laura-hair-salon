@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import heroImage from "./assets/hero.jpg";
+import { useEffect, useState } from 'react'
 import gallery1Image from "./assets/gallery1.jpg";
 import gallery2Image from "./assets/gallery2.jpg";
 import gallery3Image from "./assets/gallery3.jpg";
@@ -7,8 +6,46 @@ import gallery4Image from "./assets/gallery4.jpg";
 import gallery5Image from "./assets/gallery5.jpg";
 import gallery6Image from "./assets/gallery6.jpg";
 import aboutImage from "./assets/about.jpg";
+import slide1 from "./assets/laura-slide-01.jpg";
+import slide2 from "./assets/laura-slide-02.jpg";
+import slide3 from "./assets/laura-slide-03.jpg";
+import slide4 from "./assets/laura-slide-04.jpg";
+import slide5 from "./assets/laura-slide-05.jpg";
+import slide6 from "./assets/laura-slide-06.jpg";
+import slide7 from "./assets/laura-slide-07.jpg";
+import slide8 from "./assets/laura-slide-08.jpg";
+import slide9 from "./assets/laura-slide-09.jpg";
+import slide10 from "./assets/laura-slide-10.jpg";
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [activeSlide, setActiveSlide] = useState(0)
+  const salonSlides = [
+    { src: slide1, alt: "Laura Hair Salon braided twists with warm brown highlights" },
+    { src: slide2, alt: "Laura Hair Salon neat straight-back cornrow braids" },
+    { src: slide3, alt: "Laura Hair Salon pink French-tip nail design" },
+    { src: slide4, alt: "Laura Hair Salon braided updo with highlighted details" },
+    { src: slide5, alt: "Laura Hair Salon red and gold glitter nail design" },
+    { src: slide6, alt: "Laura Hair Salon long highlighted protective braids" },
+    { src: slide7, alt: "Laura Hair Salon pink French-tip manicure" },
+    { src: slide8, alt: "Laura Hair Salon sculpted cornrow braid design" },
+    { src: slide9, alt: "Laura Hair Salon neat straight-back cornrow braids" },
+    { src: slide10, alt: "Laura Hair Salon yellow French-tip nail design" },
+  ]
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % salonSlides.length)
+    }, 4500)
+    return () => window.clearInterval(timer)
+  }, [salonSlides.length])
+
+  const showPreviousSlide = () => {
+    setActiveSlide((current) => (current - 1 + salonSlides.length) % salonSlides.length)
+  }
+
+  const showNextSlide = () => {
+    setActiveSlide((current) => (current + 1) % salonSlides.length)
+  }
   return (
     <div className="min-h-screen bg-[#FBF7F1] text-[#1E1712]">
       {/* Navigation */}
@@ -156,22 +193,43 @@ function App() {
           </div>
 
           <div className="relative fade-up-delay">
-            <div className="overflow-hidden rounded-[2rem]">
-              <img
-                src={heroImage}
-                alt="Hair styling at Laura Hair Salon"
-                className="h-[550px] w-full object-cover"
-              />
+            {/* Laura's real salon portfolio slideshow, in the original hero image position */}
+            <div
+              className="group relative h-[420px] overflow-hidden rounded-[2rem] bg-[#E9DED2] shadow-sm sm:h-[500px] lg:h-[550px]"
+              aria-roledescription="carousel"
+              aria-label="Laura Hair Salon portfolio"
+            >
+              {salonSlides.map((slide, index) => (
+                <img
+                  key={slide.src}
+                  src={slide.src}
+                  alt={slide.alt}
+                  aria-hidden={index !== activeSlide}
+                  className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-in-out ${index === activeSlide ? 'z-10 opacity-100' : 'z-0 opacity-0'}`}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  draggable="false"
+                />
+              ))}
+
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-black/35 to-transparent" />
+
+              <button type="button" onClick={showPreviousSlide} aria-label="Previous salon photo" className="absolute left-4 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#1E1712] shadow-md transition hover:bg-white">
+                ‹
+              </button>
+              <button type="button" onClick={showNextSlide} aria-label="Next salon photo" className="absolute right-4 top-1/2 z-30 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-xl text-[#1E1712] shadow-md transition hover:bg-white">
+                ›
+              </button>
+
+              <div className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2" aria-label={`Slide ${activeSlide + 1} of ${salonSlides.length}`}>
+                {salonSlides.map((slide, index) => (
+                  <button key={`dot-${index}`} type="button" onClick={() => setActiveSlide(index)} aria-label={`Show salon photo ${index + 1}`} aria-current={index === activeSlide ? 'true' : undefined} className={`h-2 rounded-full transition-all duration-300 ${index === activeSlide ? 'w-6 bg-white' : 'w-2 bg-white/65 hover:bg-white'}`} />
+                ))}
+              </div>
             </div>
 
-            <div className="absolute -bottom-5 -left-5 hidden rounded-2xl bg-white px-6 py-5 shadow-xl sm:block">
-              <p className="font-serif text-2xl">
-                Feel beautiful.
-              </p>
-
-              <p className="mt-1 text-sm text-[#4A4038]">
-                Leave feeling confident.
-              </p>
+            <div className="absolute -bottom-5 -left-5 z-40 hidden rounded-2xl bg-white px-6 py-5 shadow-xl sm:block">
+              <p className="font-serif text-2xl">Feel beautiful.</p>
+              <p className="mt-1 text-sm text-[#4A4038]">Leave feeling confident.</p>
             </div>
           </div>
         </section>
